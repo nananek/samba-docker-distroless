@@ -90,6 +90,11 @@ docker compose up -d
 - **root の distroless** を使う。`smbd` が 445 を bind し、接続ごとに共有
   ユーザーへ `setuid` するため。`nonroot` では動かない。コンテナは
   セキュリティ境界ではないので、ホスト側の権限分離は別に考える。
+- Docker が rootless のときは、コンテナの root がホストの実行ユーザーに
+  写像される。共有ディレクトリの所有者がそのユーザーなら、共有に
+  `force user = root` を置くと書き込める。rootful Docker でディレクトリが
+  `1000:1000` の場合は `force user = smbuser` にする。root のままにすると
+  作成ファイルが root 所有になる。
 - イメージの `/etc/passwd` は `root`, `smbuser` (uid 1000), `nobody`。
   `/etc/group` は `smbuser` (gid 1000) と `sambashare` (gid 988)。
   ホストの uid/gid が違う場合は `rootfs/etc/passwd` / `group` を直す。
@@ -113,7 +118,7 @@ make test
 ```
 
 `make test` は `scripts/smoke-test.sh` を実行する。`testparm`、`smbpasswd` での
-ユーザー作成、`smbd` 起動、`smbclient` での一覧、シェル不在、
+ユーザー作成、`smbd` 起動、`smbclient` での一覧と書き込み、シェル不在、
 イメージサイズを確認する。
 
 nightly は `.github/workflows/nightly.yml`。amd64 をビルドして smoke test を

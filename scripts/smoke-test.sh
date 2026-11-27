@@ -79,13 +79,15 @@ if ! smb -L localhost -m SMB3 -U 'smbuser%smoke' >/dev/null; then
   exit 1
 fi
 
-# 4. List the share through the authenticated session.
+# 4. Write through the share and verify the file on disk.
+echo smoke >"$work/hello.txt"
 if ! smb //localhost/storage -m SMB3 -U 'smbuser%smoke' \
-    -c 'ls' >/dev/null; then
+    -c 'put /work/hello.txt hello.txt; ls' >/dev/null; then
   echo "--- smbd log ---" >&2
   docker logs "$container" >&2 || true
   exit 1
 fi
+test "$(cat "$work/storage/hello.txt")" = smoke
 
 # 5. Record image size.
 bytes=$(docker image inspect -f '{{.Size}}' "$image")
