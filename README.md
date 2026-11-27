@@ -66,12 +66,12 @@ distroless に PAM モジュールや `/usr/bin/passwd` が無いため使わな
 初回のユーザー追加:
 
 ```sh
-docker compose run --rm --entrypoint /usr/bin/smbpasswd samba -a <samba-user>
+docker compose run --rm --entrypoint /usr/bin/smbpasswd samba -a smbuser
 docker compose run --rm --entrypoint /usr/bin/pdbedit samba -L
 ```
 
-`<samba-user>` はイメージの `/etc/passwd` にあるユーザー名（uid 1000）に
-置き換える。
+`smbuser` はイメージの `/etc/passwd` にある uid 1000 のユーザー。
+自分の環境に合わせて変更する。
 
 既存のホスト Samba から移す場合:
 
@@ -96,10 +96,10 @@ docker compose up -d
 - Docker が rootless のときは、コンテナの root がホストの実行ユーザーに
   写像される。共有ディレクトリの所有者がそのユーザーなら、共有に
   `force user = root` を置くと書き込める。rootful Docker でディレクトリが
-  `1000:1000` の場合は `force user = <samba-user>` にする。root のままにすると
+  `1000:1000` の場合は `force user = smbuser` にする。root のままにすると
   作成ファイルが root 所有になる。
-- イメージの `/etc/passwd` は `root`、uid 1000 の Samba ユーザー、`nobody`。
-  `/etc/group` は gid 1000 のグループと `sambashare` (gid 988)。
+- イメージの `/etc/passwd` は `root`, `smbuser` (uid 1000), `nobody`。
+  `/etc/group` は `smbuser` (gid 1000) と `sambashare` (gid 988)。
   ホストの uid/gid が違う場合は `rootfs/etc/passwd` / `group` を直す。
 - `nmbd` は既定では起動しない。SMB2/3 だけなら不要。NetBIOS が必要なら
   同じイメージを `--entrypoint /usr/bin/tini -- /usr/sbin/nmbd -F --debug-stdout`
