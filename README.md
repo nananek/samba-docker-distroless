@@ -90,6 +90,8 @@ docker compose up -d
 
 ## 注意点
 
+- SMB3 暗号化を必須にしている（`server smb encrypt = required`）。
+  SMB3 対応クライアントが必要。`server min protocol = SMB3`。
 - **root の distroless** を使う。`smbd` が 445 を bind し、接続ごとに共有
   ユーザーへ `setuid` するため。`nonroot` では動かない。コンテナは
   セキュリティ境界ではないので、ホスト側の権限分離は別に考える。

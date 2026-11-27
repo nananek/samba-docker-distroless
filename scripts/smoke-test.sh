@@ -66,7 +66,7 @@ docker run -d --name "$container" \
 smb() {
   docker run --rm --network "container:$container" \
     -v "$work:/work:ro" \
-    --entrypoint /usr/bin/smbclient "$image" "$@"
+    --entrypoint /usr/bin/smbclient "$image" --client-protection=encrypt "$@"
 }
 
 for _ in $(seq 1 30); do
