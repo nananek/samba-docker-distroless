@@ -1,0 +1,42 @@
+services:
+  samba:
+    image: ghcr.io/nananek/samba-docker-distroless:nightly
+    container_name: samba
+    restart: unless-stopped
+    stop_grace_period: 30s
+    ports:
+      - "445:445"
+    environment:
+      TZ: Asia/Tokyo
+    volumes:
+      - /srv/storage:/srv/storage
+      - ./smb.conf:/etc/samba/smb.conf:ro
+      - samba-private:/var/lib/samba
+      - samba-cache:/var/cache/samba
+      - samba-log:/var/log/samba
+    tmpfs:
+      - /run/samba
+      - /tmp
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - DAC_READ_SEARCH
+      - FSETID
+      - FOWNER
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+    healthcheck:
+      test: ["CMD", "/usr/bin/smbclient", "-L", "localhost", "-m", "SMB3", "-N"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  samba-private:
+  samba-cache:
+  samba-log:
