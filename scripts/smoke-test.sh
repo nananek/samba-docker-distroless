@@ -10,6 +10,8 @@ container="samba-smoke-${suffix}"
 
 cleanup() {
   docker rm -f "$container" >/dev/null 2>&1 || true
+  # smbd may create root-owned files (e.g. log/cores) in the bind mounts.
+  docker run --rm -v "$work:/w" busybox:stable sh -c 'rm -rf /w/*' >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
